@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dhara Mitra - Kheti ko Khel Banao</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .active-nav {
+            color: #16a34a; /* green-600 */
+            border-top-color: #16a34a;
+        }
+        .progress-circle {
+            background: conic-gradient(#22c55e var(--progress), #e2e8f0 0);
+        }
+        .mission-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .mission-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #a8a29e; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #78716c; }
+
+        /* --- HYPER-REALISTIC ANIMATION STYLES --- */
+        @keyframes nutrient-rise {
+            from { transform: translateY(0); opacity: 0.8; }
+            to { transform: translateY(-80px); opacity: 0; }
+        }
+        .nutrient-particle {
+            position: absolute; bottom: 5px; width: 6px; height: 6px;
+            background: #f59e0b; border-radius: 50%;
+            box-shadow: 0 0 5px #f59e0b;
+            animation: nutrient-rise 2s ease-in forwards;
+        }
+        
+        @keyframes spray-burst {
+            0% { transform: scale(0); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: scale(1.8); opacity: 0; }
+        }
+        .spray-particle {
+            position: absolute; width: 100%; height: 100%; border-radius: 50%;
+            background: radial-gradient(circle, rgba(134,239,172,0.5) 0%, rgba(134,239,172,0) 70%);
+            animation: spray-burst 0.8s ease-out forwards;
+        }
+
+        @keyframes pest-flee {
+            from { transform: translateX(0) rotate(0deg); opacity: 1; }
+            to { transform: translateX(120px) rotate(60deg); opacity: 0; }
+        }
+        .pest-fleeing { animation: pest-flee 1s ease-in forwards; }
+
+        @keyframes appear-fruit {
+            from { transform: scale(0) rotate(-45deg); }
+            to { transform: scale(1) rotate(0deg); }
+        }
+        .fruit-appear { animation: appear-fruit 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        
+        @keyframes appear-flower {
+            from { transform: scale(0) rotate(-45deg); }
+            to { transform: scale(1) rotate(0deg); }
+        }
+        .flower-appear { animation: appear-flower 0.5s ease-out forwards; }
+        
+        @keyframes wilt-perk {
+            from { transform: rotate(10deg); }
+            to { transform: rotate(0deg); }
+        }
+        .plant-perk-up { animation: wilt-perk 1s ease-out forwards; }
+
+        .unfurl {
+            stroke-dasharray: 200; stroke-dashoffset: 200;
+            animation: unfurl-draw 1.5s ease-out forwards;
+        }
+        @keyframes unfurl-draw { to { stroke-dashoffset: 0; } }
+
+        @keyframes root-grow { to { stroke-dashoffset: 0; } }
+        .root-grow {
+            stroke-dasharray: 100; stroke-dashoffset: 100;
+            animation: root-grow 1.2s ease-out forwards;
+        }
+        
+        #anim-text {
+            transition: opacity 0.5s ease-in-out;
+        }
+        
+        #anim-soil.hydrating .wet-patch {
+            animation: spread-wet 1s ease-out forwards;
+        }
+        @keyframes spread-wet {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- AI Assistant Styles --- */
+        .chat-bubble {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+        .user-bubble {
+            background-color: #16a34a; /* green-600 */
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        .ai-bubble {
+            background-color: #e2e8f0; /* slate-200 */
+            color: #1e293b; /* slate-800 */
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .mic-listening {
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+    <div id="app-container" class="max-w-md mx-auto min-h-screen bg-white shadow-2xl flex flex-col">
+
+        <!-- Header -->
+        <header class="bg-white p-4 border-b border-slate-200 sticky top-0 z-20">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-extrabold text-green-600">Dhara Mitra</h1>
+                    <p id="user-location" class="text-sm text-slate-500 font-medium">Priya R. - Warangal, Telangana</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <div class="flex items-center justify-end gap-1.5 text-lg font-bold text-green-700">
+                           <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                            <span id="sustainability-score-header">25</span>
+                        </div>
+                         <div class="flex items-center justify-end gap-1.5 text-base font-semibold text-amber-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500" viewBox="0 0 20 20" fill="currentColor"><path d="M8.433 7.418c.158-.103.346-.196.567-.267v1.698a2.5 2.5 0 00-.567-.267z" /><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.5 4.5 0 00-1.879 3.486c-.024.143-.038.288-.038.434 0 .422.063.83.181 1.21zM9 12a1 1 0 112 0v1a1 1 0 11-2 0v-1zm1-4.5a1 1 0 011 1v1.092a4.5 4.5 0 00-2 0V9.5a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                            <span id="dhara-coins-header">100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-grow p-4 overflow-y-auto pb-24 bg-slate-50">
+            
+            <div id="dashboard-view">
+                <h2 class="text-xl font-bold mb-4 text-slate-700">Pragati Dashboard</h2>
+                <div class="bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl p-6 text-white shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-lg opacity-80">Sustainability Score</p>
+                            <p id="sustainability-score-main" class="text-5xl font-extrabold">25</p>
+                        </div>
+                        <div class="relative w-24 h-24">
+                            <div id="farm-progress-circle" class="progress-circle w-full h-full rounded-full flex items-center justify-center bg-white/20" style="--progress: 25%">
+                                <div class="bg-white/30 backdrop-blur-sm w-20 h-20 rounded-full flex flex-col items-center justify-center">
+                                    <span id="farm-progress-emoji" class="text-4xl">ðŸŒ±</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="farm-progress-text" class="text-center mt-2 font-semibold opacity-90">Sprouting Stage</p>
+                </div>
+                 <div class="mt-6">
+                    <h3 class="text-lg font-bold text-slate-700 mb-2">My Badges</h3>
+                    <div id="badges-container" class="flex gap-4 p-2 overflow-x-auto"></div>
+                </div>
+            </div>
+
+            <div id="missions-view" class="hidden"><h2 class="text-xl font-bold mb-4 text-slate-700">Farm Journey</h2><div id="missions-list" class="space-y-4"></div></div>
+            <div id="community-view" class="hidden"><h2 class="text-xl font-bold mb-4 text-slate-700">Samaj Hub</h2><div><h3 class="font-semibold text-green-700">Panchayat Leaderboard</h3><div class="mt-2 bg-white rounded-lg shadow overflow-hidden"><ul id="leaderboard-list" class="divide-y divide-slate-200"></ul></div></div><div class="mt-6"><h3 class="font-semibold text-green-700">Success Stories</h3><div class="mt-2 p-4 text-center border-2 border-dashed border-slate-300 rounded-lg"><p class="text-slate-500">Community feed coming soon!</p></div></div></div>
+            <div id="rewards-view" class="hidden"><h2 class="text-xl font-bold mb-4 text-slate-700">Inaam Bazaar</h2><div id="rewards-list" class="grid grid-cols-2 gap-4"></div></div>
+
+        </main>
+        
+        <footer class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-slate-200 z-10 shadow-[0_-5px_15px_-5px_rgba(0,0,0,0.1)]">
+            <nav class="flex justify-around">
+                <button data-view="dashboard" class="nav-button flex-1 py-3 px-2 text-center text-xs font-medium text-slate-600 border-t-4 border-transparent active-nav"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg><span>Dashboard</span></button>
+                <button data-view="missions" class="nav-button flex-1 py-3 px-2 text-center text-xs font-medium text-slate-600 border-t-4 border-transparent"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg><span>Missions</span></button>
+                <button data-view="community" class="nav-button flex-1 py-3 px-2 text-center text-xs font-medium text-slate-600 border-t-4 border-transparent"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg><span>Community</span></button>
+                <button data-view="rewards" class="nav-button flex-1 py-3 px-2 text-center text-xs font-medium text-slate-600 border-t-4 border-transparent"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" /></svg><span>Rewards</span></button>
+            </nav>
+        </footer>
+        
+        <!-- AI Assistant FAB -->
+        <button id="ai-assistant-fab" class="fixed bottom-24 right-4 bg-green-600 text-white p-4 rounded-full shadow-lg z-20">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M11 17a1 1 0 001.447.894l4-2A1 1 0 0017 15V5a1 1 0 00-1.447-.894l-4 2A1 1 0 0011 7v10zM4 17a1 1 0 01-1.447.894l-2-1A1 1 0 010 16V6a1 1 0 01.553-.894l2-1A1 1 0 014 5v12z" />
+            </svg>
+        </button>
+
+        <div id="completion-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"><div class="bg-white rounded-2xl p-6 text-center shadow-xl transform transition-all scale-95 opacity-0"><span class="text-6xl">ðŸŽ‰</span><h3 class="text-xl font-bold mt-4">Mission Complete!</h3><p id="modal-text" class="text-slate-600 mt-2"></p><button id="close-modal-btn" class="mt-6 bg-green-500 text-white font-bold py-2 px-6 rounded-full w-full hover:bg-green-600 transition-colors">Great!</button></div></div>
+        
+        <div id="animation-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+            <div id="animation-modal-content" class="bg-gradient-to-br from-sky-100 to-green-100 rounded-2xl p-4 text-center shadow-xl w-full max-w-sm relative transform transition-all scale-95 opacity-0">
+                <button id="close-animation-modal-btn" class="absolute top-2 right-2 bg-white/50 text-slate-700 rounded-full h-8 w-8 font-bold text-xl flex items-center justify-center z-20">&times;</button>
+                <h3 id="animation-title" class="text-lg font-bold text-slate-800 mb-2"></h3>
+                <div class="relative bg-white/60 rounded-lg h-96 overflow-hidden shadow-inner">
+                    <div id="anim-sun" class="absolute top-4 right-4 w-12 h-12 bg-yellow-300 rounded-full transition-all duration-1000 transform"></div>
+                    <div id="anim-drip-nozzle" class="absolute -top-2 left-1/4 text-3xl text-slate-600 transition-all duration-500">ðŸ’§</div>
+                    
+                    <div class="absolute bottom-20 left-1/2 -translate-x-1/2 w-48 h-72">
+                         <div id="anim-plant-container" class="w-full h-full transition-transform duration-1000">
+                            <svg id="anim-plant-svg" width="192" height="288" viewBox="0 0 192 288" class="transition-colors duration-1000">
+                                <defs>
+                                    <path id="root-path" d="M 96 288 v -20 c 0 -20, -20 -20, -20 -40 s 10 -20, 10 -40 c 0 -20, -15 -20, -15 -40" />
+                                    <path id="leaf-shape" d="M 0 0 C 40 -10, 40 -60, 0 -70 C -40 -60, -40 -10, 0 0 Z"/>
+                                    <clipPath id="leaf-bite-clip"><path d="M -10 -50 C -5 -60, 5 -60, 10 -50 Q 0 -45, -10 -50 Z"/></clipPath>
+                                </defs>
+                                <g class="roots-group" opacity="0">
+                                    <use href="#root-path" stroke="#d4c8be" stroke-width="4" fill="none" class="root-grow" />
+                                    <use href="#root-path" stroke="#d4c8be" stroke-width="4" fill="none" class="root-grow" transform="scale(-1, 1) translate(-192, 0)" style="animation-delay: 0.2s;"/>
+                                    <use href="#root-path" stroke="#d4c8be" stroke-width="3" fill="none" class="root-grow" transform="translate(-10, 0) scale(0.8) rotate(-15 96 288)" style="animation-delay: 0.4s;"/>
+                                </g>
+                                <path id="anim-stem" d="M96 288 V 100" stroke="currentColor" stroke-width="12" stroke-linecap="round" class="transition-all duration-1000"/>
+                                
+                                <g id="anim-leaf-1" class="unfurl" transform="translate(96 250) rotate(-65) scale(0.6)">
+                                    <use href="#leaf-shape" fill="currentColor"/>
+                                    <path d="M 0 0 v -70" stroke="rgba(0,0,0,0.1)" stroke-width="2"/>
+                                </g>
+                                <g id="anim-leaf-2" class="unfurl" transform="translate(96 250) rotate(245) scale(0.6)" style="animation-delay: 0.3s;">
+                                    <use href="#leaf-shape" fill="currentColor"/>
+                                    <path d="M 0 0 v -70" stroke="rgba(0,0,0,0.1)" stroke-width="2"/>
+                                    <rect x="-10" y="-55" width="20" height="15" fill="black" clip-path="url(#leaf-bite-clip)" id="leaf-2-bite" class="transition-opacity duration-300"/>
+                                </g>
+                                <g id="anim-leaf-3" class="unfurl" transform="translate(96 180) rotate(-55) scale(1)" style="animation-delay: 0.6s;"><use href="#leaf-shape" fill="currentColor"/><path d="M 0 0 v -70" stroke="rgba(0,0,0,0.1)" stroke-width="2"/></g>
+                                <g id="anim-leaf-4" class="unfurl" transform="translate(96 180) rotate(235) scale(1)" style="animation-delay: 0.9s;"><use href="#leaf-shape" fill="currentColor"/><path d="M 0 0 v -70" stroke="rgba(0,0,0,0.1)" stroke-width="2"/></g>
+                            </svg>
+                         </div>
+                         <div id="anim-flower" class="absolute top-16 left-1/2 -translate-x-1/2 text-4xl hidden">ðŸŒ¸</div>
+                         <div id="anim-fruit" class="absolute top-16 left-1/2 -translate-x-1/2 text-5xl hidden">ðŸ…</div>
+                    </div>
+                   
+                    <div id="anim-pest" class="absolute bottom-40 right-20 text-3xl transition-all duration-500">ðŸ›</div>
+                    <div id="anim-input-container" class="absolute top-8 left-1/2 -translate-x-1/2 text-5xl transition-all duration-700 ease-in-out"></div>
+                    <div id="anim-spray-container" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48"></div>
+                    
+                    <div class="absolute bottom-0 left-0 w-full h-20">
+                        <div id="anim-soil" class="w-full h-full transition-colors duration-1000 relative overflow-hidden bg-amber-800">
+                             <div class="wet-patch absolute inset-0 bg-black/20 rounded-full opacity-0"></div>
+                             <div id="nutrient-container" class="absolute inset-0"></div>
+                        </div>
+                    </div>
+                </div>
+                <p id="anim-text" class="text-center text-sm font-medium text-slate-600 mt-2 h-5"></p>
+                <button id="replay-animation-btn" class="mt-2 bg-green-500 text-white font-bold py-2 px-6 rounded-full w-full hover:bg-green-600 transition-colors">Replay Animation</button>
+            </div>
+        </div>
+
+        <!-- AI Assistant Modal -->
+        <div id="ai-assistant-modal" class="hidden fixed inset-0 bg-black/60 z-40 flex flex-col max-w-md mx-auto">
+            <div class="bg-green-700 p-4 text-white flex justify-between items-center shadow-lg">
+                <h3 class="text-lg font-bold">AI Sahayak</h3>
+                <button id="close-ai-modal-btn" class="font-bold text-2xl">&times;</button>
+            </div>
+            <div id="chat-messages" class="flex-grow p-4 overflow-y-auto flex flex-col gap-2">
+                <!-- Chat messages will be appended here -->
+            </div>
+            <div class="p-4 bg-white border-t border-slate-200">
+                <div class="flex items-center gap-2">
+                    <input type="text" id="chat-input" class="flex-grow border border-slate-300 rounded-full py-2 px-4 focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Ask me a question...">
+                    <button id="mic-btn" class="p-3 bg-slate-200 rounded-full text-slate-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                    <button id="send-message-btn" class="p-3 bg-green-600 rounded-full text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.428A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let state = {
+                user: { name: "Priya R.", location: "Warangal, Telangana", sustainabilityScore: 25, dharaCoins: 100 },
+                missions: [
+                    { id: 1, title: "Start a Compost Pit", description: "Turn waste into 'black gold' for your soil.", points: 20, coins: 50, category: "Soil", status: "todo", icon: "â™»ï¸", hasAnimation: true, animationType: 'soil' },
+                    { id: 4, title: "Install Drip Irrigation", description: "Set up drip lines for one row of crops.", points: 40, coins: 100, category: "Water", status: "todo", icon: "ðŸ’§", hasAnimation: true, animationType: 'water' },
+                    { id: 3, title: "Craft Neemastra", description: "Make a natural bio-pesticide to protect your crops.", points: 25, coins: 60, category: "Pest Management", status: "todo", icon: "ðŸŒ¿", hasAnimation: true, animationType: 'pest' },
+                    { id: 5, title: "Plant a Cover Crop", description: "Plant moong dal or another legume post-harvest.", points: 30, coins: 70, category: "Soil", status: "todo", icon: "ðŸŒ±", hasAnimation: true, animationType: 'soil' },
+                    { id: 2, title: "Soil Health Test", description: "Get your soil tested at the nearest KVK.", points: 15, coins: 30, category: "Soil", status: "todo", icon: "ðŸ§ª", hasAnimation: false },
+                    { id: 6, title: "Learn Crop Rotation", description: "Watch a short video and answer a quiz.", points: 10, coins: 20, category: "Knowledge", status: "complete", icon: "ðŸ“š", hasAnimation: false },
+                ],
+                badges: [ { name: "First Step", icon: "ðŸŒ±", earned: true }, { name: "Soil Saver", icon: "ðŸŒ", earned: false }, { name: "Water Wise", icon: "ðŸ’§", earned: false } ],
+                leaderboard: [ { rank: 1, name: "Ramesh K.", score: 310 }, { rank: 2, name: "Sunita G.", score: 285 }, { rank: 3, name: "Anil P.", score: 250 }, { rank: 4, "name": "You", score: 25, isUser: true }, { rank: 5, name: "M. Kumar", score: 190 }, ],
+                rewards: [ { id: 1, name: "10% Off Organic Seeds", cost: 150, icon: "ðŸŒ¾" }, { id: 2, name: "Free Soil Test Kit", cost: 300, icon: "ðŸ”¬" }, { id: 3, name: "Agri-Expert Call (15min)", cost: 500, icon: "ðŸ§‘â€ðŸ«" }, { id: 4, name: "Discount on Solar Pump", cost: 1000, icon: "â˜€ï¸" }, ],
+                currentView: 'dashboard',
+                animationTimeout: [],
+            };
+
+            const views = { dashboard: document.getElementById('dashboard-view'), missions: document.getElementById('missions-view'), community: document.getElementById('community-view'), rewards: document.getElementById('rewards-view') };
+            const navButtons = document.querySelectorAll('.nav-button');
+            const missionsList = document.getElementById('missions-list');
+            const leaderboardList = document.getElementById('leaderboard-list');
+            const rewardsList = document.getElementById('rewards-list');
+            const completionModal = document.getElementById('completion-modal');
+            const completionModalContent = completionModal.querySelector('div');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const animationModal = document.getElementById('animation-modal');
+            const animationModalContent = document.getElementById('animation-modal-content');
+            const closeAnimationModalBtn = document.getElementById('close-animation-modal-btn');
+            const replayAnimationBtn = document.getElementById('replay-animation-btn');
+            
+            // AI Assistant Elements
+            const aiAssistantFab = document.getElementById('ai-assistant-fab');
+            const aiAssistantModal = document.getElementById('ai-assistant-modal');
+            const closeAIModalBtn = document.getElementById('close-ai-modal-btn');
+            const chatMessages = document.getElementById('chat-messages');
+            const chatInput = document.getElementById('chat-input');
+            const sendMessageBtn = document.getElementById('send-message-btn');
+            const micBtn = document.getElementById('mic-btn');
+
+            let recognition = null;
+            let isListening = false;
+            
+            function renderAll() {
+                renderHeader(); renderDashboard(); renderMissions(); renderLeaderboard(); renderRewards(); renderBadges();
+            }
+
+            // ... (Existing render functions)
+            function renderHeader() {
+                document.getElementById('sustainability-score-header').textContent = state.user.sustainabilityScore;
+                document.getElementById('dhara-coins-header').textContent = state.user.dharaCoins;
+            }
+
+            function renderDashboard() {
+                const score = state.user.sustainabilityScore;
+                document.getElementById('sustainability-score-main').textContent = score;
+                const progress = Math.min(score / 200, 1);
+                document.getElementById('farm-progress-circle').style.setProperty('--progress', `${progress * 100}%`);
+                const emoji = document.getElementById('farm-progress-emoji');
+                const text = document.getElementById('farm-progress-text');
+                if (score < 50) { emoji.textContent = 'ðŸŒ±'; text.textContent = 'Sprouting Stage'; } 
+                else if (score < 150) { emoji.textContent = 'ðŸŒ¿'; text.textContent = 'Growing Strong'; } 
+                else { emoji.textContent = 'ðŸŒ³'; text.textContent = 'Thriving Farm'; }
+            }
+            
+            function renderBadges() {
+                const container = document.getElementById('badges-container');
+                container.innerHTML = '';
+                state.badges.forEach(badge => {
+                     if(badge.earned) {
+                        const badgeEl = document.createElement('div');
+                        badgeEl.className = 'flex-shrink-0 text-center p-3 bg-white rounded-lg shadow-md';
+                        badgeEl.innerHTML = `<span class="text-4xl">${badge.icon}</span><p class="text-xs mt-1 font-semibold text-slate-600">${badge.name}</p>`;
+                        container.appendChild(badgeEl);
+                     }
+                });
+            }
+
+            function renderMissions() {
+                missionsList.innerHTML = '';
+                state.missions.forEach(mission => {
+                    const isCompleted = mission.status === 'complete';
+                    const card = document.createElement('div');
+                    card.className = `mission-card bg-white p-4 rounded-xl shadow-lg flex items-center gap-4 ${isCompleted ? 'opacity-60 bg-slate-50' : ''}`;
+                    card.innerHTML = `<div class="text-3xl bg-green-100 p-3 rounded-full">${mission.icon}</div>
+                        <div class="flex-grow">
+                            <h3 class="font-bold text-slate-800">${mission.title}</h3>
+                            <p class="text-sm text-slate-600">${mission.description}</p>
+                            <div class="flex items-center gap-4 text-xs mt-2">
+                                <span class="font-semibold text-green-600">+${mission.points} Points</span>
+                                <span class="font-semibold text-amber-600">+${mission.coins} Coins</span>
+                                ${mission.hasAnimation ? `<button data-mission-id="${mission.id}" class="visualize-btn text-sky-600 font-semibold flex items-center gap-1 hover:underline">
+                                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z" /><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.522 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" /></svg>
+                                    See Effect
+                                </button>` : ''}
+                            </div>
+                        </div>
+                        <button data-mission-id="${mission.id}" class="complete-mission-btn ${isCompleted ? 'bg-green-600' : 'bg-green-500 hover:bg-green-600'} text-white font-bold p-3 rounded-full transition-colors flex-shrink-0" ${isCompleted ? 'disabled' : ''}>
+                            ${isCompleted ? '<svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : '<svg class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>'}
+                        </button>`;
+                    missionsList.appendChild(card);
+                });
+            }
+
+            function renderLeaderboard() {
+                leaderboardList.innerHTML = '';
+                const sorted = [...state.leaderboard].sort((a,b) => b.score - a.score).map((p, i) => ({...p, rank: i+1}));
+                let userInTop = sorted.slice(0, 5).some(p => p.isUser);
+                let displayBoard = sorted.slice(0, 5);
+                if(!userInTop){
+                    let userEntry = sorted.find(p => p.isUser);
+                    if(userEntry) { displayBoard.pop(); displayBoard.push(userEntry); }
+                }
+                displayBoard.forEach(p => {
+                    const li = document.createElement('li');
+                    li.className = `p-3 flex items-center ${p.isUser ? 'bg-green-50' : ''}`;
+                    li.innerHTML = `<span class="font-bold text-slate-500 w-8 text-center">${p.rank}</span><div class="flex-grow font-semibold">${p.name}</div><div class="font-bold text-green-600">${p.score}</div>`;
+                    leaderboardList.appendChild(li);
+                });
+            }
+            
+            function renderRewards() {
+                rewardsList.innerHTML = '';
+                state.rewards.forEach(r => {
+                    const card = document.createElement('div');
+                    const canAfford = state.user.dharaCoins >= r.cost;
+                    card.className = `bg-white p-3 rounded-lg shadow-md text-center border ${canAfford ? 'border-transparent' : 'border-slate-200'}`;
+                    card.innerHTML = `<div class="text-4xl bg-amber-100 w-16 h-16 mx-auto flex items-center justify-center rounded-full">${r.icon}</div><p class="text-sm font-semibold mt-2">${r.name}</p><p class="text-xs text-slate-500 mb-2">Cost: ${r.cost} coins</p><button class="redeem-btn text-xs font-bold py-1.5 px-4 rounded-full w-full transition-colors ${canAfford ? 'bg-amber-400 hover:bg-amber-500 text-white' : 'bg-slate-200 text-slate-500 cursor-not-allowed'}" ${!canAfford ? 'disabled' : ''}>Redeem</button>`;
+                    rewardsList.appendChild(card);
+                });
+            }
+
+
+            navButtons.forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+            missionsList.addEventListener('click', (e) => {
+                const completeBtn = e.target.closest('.complete-mission-btn');
+                const visualizeBtn = e.target.closest('.visualize-btn');
+                if (completeBtn && !completeBtn.disabled) completeMission(parseInt(completeBtn.dataset.missionId));
+                else if (visualizeBtn) {
+                    const mission = state.missions.find(m => m.id === parseInt(visualizeBtn.dataset.missionId));
+                    if (mission) showAnimationModal(mission);
+                }
+            });
+            closeModalBtn.addEventListener('click', hideCompletionModal);
+            closeAnimationModalBtn.addEventListener('click', hideAnimationModal);
+            replayAnimationBtn.addEventListener('click', () => {
+                const mission = state.missions.find(m => m.id === parseInt(replayAnimationBtn.dataset.missionId));
+                if (mission) playAnimation(mission);
+            });
+
+            // AI Assistant Event Listeners
+            aiAssistantFab.addEventListener('click', openAIAssistant);
+            closeAIModalBtn.addEventListener('click', closeAIAssistant);
+            sendMessageBtn.addEventListener('click', handleSendMessage);
+            chatInput.addEventListener('keyup', (e) => { if (e.key === 'Enter') handleSendMessage(); });
+            micBtn.addEventListener('click', toggleVoiceInput);
+
+
+            function switchView(viewName) {
+                state.currentView = viewName;
+                Object.values(views).forEach(v => v.classList.add('hidden'));
+                views[viewName].classList.remove('hidden');
+                navButtons.forEach(b => b.classList.toggle('active-nav', b.dataset.view === viewName));
+            }
+
+            function completeMission(missionId) {
+                const mission = state.missions.find(m => m.id === missionId);
+                if (mission && mission.status === 'todo') {
+                    mission.status = 'complete';
+                    state.user.sustainabilityScore += mission.points;
+                    state.user.dharaCoins += mission.coins;
+                    state.leaderboard.find(u => u.isUser).score = state.user.sustainabilityScore;
+                    showCompletionModal(mission.points, mission.coins);
+                    renderAll();
+                }
+            }
+            
+            // ... (Existing modal and animation functions)
+            function showCompletionModal(points, coins) {
+                document.getElementById('modal-text').innerHTML = `You've earned <span class="font-semibold text-green-600">${points} points</span> and <span class="font-semibold text-amber-600">${coins} coins</span>!`;
+                completionModal.classList.remove('hidden');
+                setTimeout(() => completionModalContent.classList.remove('scale-95', 'opacity-0'), 10);
+            }
+            function hideCompletionModal() {
+                 completionModalContent.classList.add('scale-95', 'opacity-0');
+                 setTimeout(() => completionModal.classList.add('hidden'), 200);
+            }
+            function showAnimationModal(mission) {
+                animationModal.classList.remove('hidden');
+                setTimeout(() => animationModalContent.classList.remove('scale-95', 'opacity-0'), 10);
+                playAnimation(mission);
+            }
+            function hideAnimationModal() {
+                state.animationTimeout.forEach(clearTimeout);
+                animationModalContent.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => animationModal.classList.add('hidden'), 200);
+            }
+
+            function playAnimation(mission) {
+                state.animationTimeout.forEach(clearTimeout);
+                const animText = document.getElementById('anim-text');
+                const plantContainer = document.getElementById('anim-plant-container');
+                const plantSVG = document.getElementById('anim-plant-svg');
+                const stem = document.getElementById('anim-stem');
+                const leaves = document.querySelectorAll('#anim-plant-svg g[id^="anim-leaf-"]');
+                const bite = document.getElementById('leaf-2-bite');
+                const rootsGroup = document.querySelector('#anim-plant-svg .roots-group');
+                const roots = document.querySelectorAll('#anim-plant-svg .roots-group use');
+                const flower = document.getElementById('anim-flower');
+                const fruit = document.getElementById('anim-fruit');
+                const soil = document.getElementById('anim-soil');
+                const pest = document.getElementById('anim-pest');
+                const sun = document.getElementById('anim-sun');
+                const inputContainer = document.getElementById('anim-input-container');
+                const sprayContainer = document.getElementById('anim-spray-container');
+                const nutrientContainer = document.getElementById('nutrient-container');
+                const dripNozzle = document.getElementById('anim-drip-nozzle');
+                const wetPatch = document.querySelector('#anim-soil .wet-patch');
+
+                replayAnimationBtn.dataset.missionId = mission.id;
+                document.getElementById('animation-title').textContent = `Effect of ${mission.title}`;
+                
+                const timeouts = [];
+                const run = (fn, delay) => timeouts.push(setTimeout(fn, delay));
+                const updateText = (text, delay) => run(() => { animText.style.opacity = '0'; setTimeout(() => { animText.textContent = text; animText.style.opacity = '1'; }, 500) }, delay);
+                state.animationTimeout = timeouts;
+                
+                // --- 1. Reset to initial state ---
+                animText.textContent = '';
+                plantSVG.style.color = '#a16207'; // unhealthy brown-yellow
+                plantContainer.style.transform = 'rotate(0deg)';
+                stem.setAttribute('d', 'M96 288 V 250'); // Short stem
+                leaves.forEach(l => { l.classList.remove('unfurl'); l.style.opacity = '0'; });
+                leaves[0].style.opacity = '1'; leaves[1].style.opacity = '1'; // Show initial small leaves
+                bite.style.opacity = '0';
+                rootsGroup.style.opacity = '0';
+                roots.forEach(r => r.classList.remove('root-grow'));
+                flower.classList.add('hidden'); flower.classList.remove('flower-appear');
+                fruit.classList.add('hidden'); fruit.classList.remove('fruit-appear');
+                soil.style.backgroundColor = '#c4a484'; // dry light brown
+                soil.classList.remove('hydrating');
+                wetPatch.style.opacity = '0';
+                wetPatch.style.transform = 'scale(0)';
+                pest.style.opacity = '0';
+                pest.classList.remove('pest-fleeing');
+                sun.style.opacity = '0'; sun.style.transform = 'scale(0.5) rotate(-45deg)';
+                inputContainer.innerHTML = mission.icon;
+                inputContainer.style.transform = 'translateY(-50px) scale(0)'; inputContainer.style.opacity = '0';
+                [sprayContainer, nutrientContainer].forEach(c => c.innerHTML = '');
+                dripNozzle.style.opacity = '0';
+                
+                // --- 2. Setup initial scenario ---
+                if (mission.animationType === 'water') {
+                    plantContainer.style.transform = 'rotate(10deg)'; // Wilted
+                    updateText("The plant is thirsty and the soil is dry.", 100);
+                } else if (mission.animationType === 'pest') {
+                    pest.style.opacity = '1';
+                    bite.style.opacity = '1';
+                    updateText("A pest is damaging the crop.", 100);
+                } else { // soil
+                    plantSVG.style.color = '#bca900'; // yellowish weak color
+                    updateText("The soil lacks nutrients for healthy growth.", 100);
+                }
+
+                // --- 3. Sequence the animation ---
+                run(() => { // Input Action
+                    inputContainer.style.opacity = '1';
+                    inputContainer.style.transform = `translateY(${mission.animationType === 'water' ? '20px' : '120px'}) scale(1)`;
+                    if (mission.animationType === 'water') dripNozzle.style.opacity = '1';
+                    updateText("Applying a sustainable solution...", 1500);
+                }, 1500);
+
+                run(() => { // Soil Interaction
+                    if (mission.animationType === 'water') {
+                        soil.classList.add('hydrating');
+                    } else {
+                        inputContainer.style.transform = 'translateY(180px) scale(0)';
+                        inputContainer.style.opacity = '0';
+                        soil.style.backgroundColor = '#593922'; // rich dark soil
+                    }
+                }, 3000);
+
+                run(() => { // Specific Effect
+                    if (mission.animationType === 'soil') {
+                        updateText("Nutrients enrich the soil. Roots absorb them.", 3500);
+                        rootsGroup.style.opacity = '1';
+                        roots.forEach(r => r.classList.add('root-grow'));
+                        for (let i = 0; i < 15; i++) {
+                            const p = document.createElement('div');
+                            p.className = 'nutrient-particle';
+                            p.style.left = `${10 + Math.random() * 80}%`;
+                            p.style.animationDelay = `${Math.random() * 0.8}s`;
+                            nutrientContainer.appendChild(p);
+                        }
+                    }
+                    if (mission.animationType === 'pest') {
+                        updateText("The natural pesticide repels the pest.", 3500);
+                        sprayContainer.innerHTML = '<div class="spray-particle"></div>';
+                        pest.classList.add('pest-fleeing');
+                        run(() => { bite.style.opacity = '0'; }, 500); // Leaf heals
+                    }
+                    if (mission.animationType === 'water') {
+                        updateText("The plant absorbs water and recovers.", 3500);
+                        plantContainer.classList.add('plant-perk-up');
+                        rootsGroup.style.opacity = '1';
+                        roots.forEach(r => r.classList.add('root-grow'));
+                    }
+                }, 3500);
+
+                run(() => { // Plant Growth
+                    updateText("The plant grows healthy and strong.", 5500);
+                    plantSVG.style.color = '#16a34a'; // healthy green
+                    stem.setAttribute('d', 'M96 288 V 100');
+                    if (mission.animationType === 'water') plantContainer.classList.remove('plant-perk-up');
+                    else plantContainer.style.transform = 'rotate(0deg)';
+                }, 5500);
+
+                run(() => { // Leaves Unfurl
+                    leaves[2].style.opacity = '1'; leaves[2].classList.add('unfurl');
+                    leaves[3].style.opacity = '1'; leaves[3].classList.add('unfurl');
+                }, 6000);
+
+                run(() => { // Fruition
+                    sun.style.opacity = '1';
+                    sun.style.transform = 'scale(1) rotate(0deg)';
+                    updateText("It flowers...", 7500);
+                }, 7500);
+                run(() => {
+                    flower.classList.remove('hidden');
+                    flower.classList.add('flower-appear');
+                }, 8000);
+                run(() => {
+                    updateText("...and bears healthy fruit!", 8500);
+                    flower.classList.add('hidden');
+                    flower.classList.remove('flower-appear');
+                    fruit.classList.remove('hidden');
+                    fruit.classList.add('fruit-appear');
+                }, 8800);
+            }
+            
+            // --- AI Assistant Logic ---
+            function openAIAssistant() {
+                aiAssistantModal.classList.remove('hidden');
+                addMessageToChat('ai', 'Namaste! I am your AI Sahayak. How can I help you today?');
+            }
+
+            function closeAIAssistant() {
+                aiAssistantModal.classList.add('hidden');
+                chatMessages.innerHTML = ''; // Clear chat history
+                if (isListening) {
+                    recognition.stop();
+                }
+            }
+            
+            function addMessageToChat(sender, text) {
+                const messageEl = document.createElement('div');
+                messageEl.className = `chat-bubble ${sender === 'user' ? 'user-bubble' : 'ai-bubble'}`;
+                messageEl.textContent = text;
+                chatMessages.appendChild(messageEl);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function handleSendMessage() {
+                const userInput = chatInput.value.trim();
+                if (userInput === '') return;
+
+                addMessageToChat('user', userInput);
+                chatInput.value = '';
+
+                // Simulate AI thinking and response
+                setTimeout(() => {
+                    const aiResponse = getAIResponse(userInput);
+                    addMessageToChat('ai', aiResponse);
+                    speak(aiResponse);
+                }, 1000);
+            }
+
+            function getAIResponse(input) {
+                const lowerInput = input.toLowerCase();
+                if (lowerInput.includes('hello') || lowerInput.includes('hi') || lowerInput.includes('namaste')) {
+                    return 'Namaste! How can I assist you with your farming today?';
+                }
+                if (lowerInput.includes('mission')) {
+                    return 'You can find your missions on the "Missions" tab. Completing them will earn you points and coins!';
+                }
+                if (lowerInput.includes('compost')) {
+                    return 'Compost is decomposed organic matter. It is excellent for your soil as it adds rich nutrients. You can start a compost pit using kitchen scraps and farm waste.';
+                }
+                if (lowerInput.includes('neemastra')) {
+                    return 'Neemastra is a natural pesticide made from neem leaves, cow dung, and cow urine. It is very effective against many common pests and is safe for the environment.';
+                }
+                if (lowerInput.includes('score')) {
+                    return `Your current sustainability score is ${state.user.sustainabilityScore}. Keep up the great work!`;
+                }
+                if (lowerInput.includes('reward')) {
+                    return `You have ${state.user.dharaCoins} coins. You can redeem them for exciting rewards in the "Rewards" tab.`;
+                }
+                if (lowerInput.includes('help')) {
+                    return 'I can help with questions about missions, rewards, or sustainable practices like compost and pesticides. What would you like to know?';
+                }
+                return "I'm sorry, I'm still learning. Could you please ask me about missions, rewards, or specific farming practices like compost?";
+            }
+            
+            function speak(text) {
+                // Cancel any previous speech
+                speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-IN'; // Set language for Indian English accent
+                speechSynthesis.speak(utterance);
+            }
+            
+            function toggleVoiceInput() {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SpeechRecognition) {
+                    alert("Sorry, your browser does not support voice recognition.");
+                    return;
+                }
+
+                if (isListening) {
+                    recognition.stop();
+                    return;
+                }
+
+                recognition = new SpeechRecognition();
+                recognition.lang = 'en-IN';
+                recognition.interimResults = false;
+
+                recognition.onstart = () => {
+                    isListening = true;
+                    micBtn.classList.add('mic-listening', 'bg-red-500', 'text-white');
+                };
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    chatInput.value = transcript;
+                    setTimeout(handleSendMessage, 500); // Automatically send after successful recognition
+                };
+
+                recognition.onerror = (event) => {
+                    console.error("Speech recognition error", event.error);
+                };
+
+                recognition.onend = () => {
+                    isListening = false;
+                    micBtn.classList.remove('mic-listening', 'bg-red-500', 'text-white');
+                };
+
+                recognition.start();
+            }
+
+
+            renderAll();
+        });
+    </script>
+
+</body>
+</html>

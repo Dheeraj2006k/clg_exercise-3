@@ -1,0 +1,200 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cherry Blossom Falling — Black Background</title>
+  <style>
+    /* Page base (black background) */
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: #000; /* black background */
+      overflow: hidden; /* hide scrollbars while petals fall */
+      color: #fff;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+    }/* The falling petals canvas sits over everything */
+#sakura-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  pointer-events: none; /* clicks pass through to your site */
+  z-index: 9999; /* keep on top (adjust if needed) */
+}
+
+/* Optional content to prove overlay works; remove in your template */
+.demo-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  text-align: center;
+  gap: 1rem;
+}
+.demo-content h1 { margin: 0; font-weight: 700; letter-spacing: 0.02em; }
+.demo-content p { opacity: 0.8; }
+.control-row { display: inline-flex; gap: 0.5rem; align-items: center; }
+.control-row input[type="range"] { width: 240px; }
+
+  </style>
+</head>
+<body>
+  <!-- Your site content goes here; the canvas will overlay it. -->
+  <div class="demo-content">
+    <div>
+      <h1>Cherry Blossoms over Black</h1>
+      <p>Overlay demo — copy the canvas + script into your template.</p>
+      <div class="control-row">
+        <label for="density">Petal density</label>
+        <input id="density" type="range" min="20" max="400" value="140" />
+      </div>
+    </div>
+  </div>  <!-- Falling petals canvas --><canvas id="sakura-canvas"></canvas>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('sakura-canvas');
+      const ctx = canvas.getContext('2d');
+      let W = canvas.width = window.innerWidth;
+      let H = canvas.height = window.innerHeight;
+
+      const DPR = Math.min(window.devicePixelRatio || 1, 2);
+      function resize() {
+        W = canvas.width = Math.floor(window.innerWidth * DPR);
+        H = canvas.height = Math.floor(window.innerHeight * DPR);
+        canvas.style.width = '100vw';
+        canvas.style.height = '100vh';
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // Utility: random within [min, max)
+      const rand = (min, max) => Math.random() * (max - min) + min;
+
+      // Draw a single cherry blossom petal using Path2D with soft gradient.
+      function drawPetal(ctx, x, y, size, rot, tint = 330 /* pink-ish hue */) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.scale(size, size);
+
+        // Path for a stylized petal (heart-like teardrop)
+        const p = new Path2D();
+        p.moveTo(0, -1.1);
+        p.bezierCurveTo(0.9, -1.6, 1.1, -0.2, 0.2, 0.25);
+        p.quadraticCurveTo(0.05, 0.35, 0, 0.55);
+        p.quadraticCurveTo(-0.05, 0.35, -0.2, 0.25);
+        p.bezierCurveTo(-1.1, -0.2, -0.9, -1.6, 0, -1.1);
+
+        // Soft radial gradient fill (center brighter)
+        const g = ctx.createRadialGradient(0, -0.2, 0.01, 0, 0, 1.2);
+        // HSL to string helper
+        const hsl = (h, s, l, a = 1) => `hsla(${h} ${s}% ${l}% / ${a})`;
+        g.addColorStop(0,   hsl(tint, 95, 88));  // light pink center
+        g.addColorStop(0.6, hsl(tint, 75, 75));
+        g.addColorStop(1,   hsl(tint, 65, 68, 0.9));
+
+        ctx.shadowColor = 'rgba(255, 192, 203, 0.35)';
+        ctx.shadowBlur = 8 * size;
+        ctx.fillStyle = g;
+        ctx.strokeStyle = hsl(tint, 55, 55, 0.65);
+        ctx.lineWidth = 0.04;
+        ctx.fill(p);
+        ctx.stroke(p);
+        ctx.restore();
+      }
+
+      class Petal {
+        constructor(depth = Math.random()) {
+          this.reset(depth);
+        }
+        reset(depth = Math.random()) {
+          this.z = Math.max(0.05, depth);                 // 0 (back) .. 1 (front)
+          this.size = rand(0.8, 1.6) * this.z;            // visual size factor
+          this.x = rand(0, W);
+          this.y = rand(-H, 0);
+          this.vy = rand(12, 28) * this.z;                // fall speed
+          this.vxBase = rand(-6, 6) * this.z;             // base horizontal drift
+          this.swayAmp = rand(10, 50) * this.z;           // sway amplitude
+          this.swayFreq = rand(0.4, 1.2) * (this.z);      // sway frequency
+          this.theta = rand(0, Math.PI * 2);              // rotation angle
+          this.spin = rand(-1.2, 1.2) * this.z;           // rotational speed
+          this.t = rand(0, Math.PI * 2);                  // time offset for sway
+          this.tint = 320 + rand(-10, 12);                // hue variance for natural look
+          this.blur = (1 - this.z) * 2.2;                 // depth blur
+          this.alpha = 0.35 + this.z * 0.65;              // depth-based opacity
+        }
+        step(dt) {
+          this.t += dt * this.swayFreq;
+          const sway = Math.sin(this.t) * this.swayAmp;
+          const wind = 0.6; // mild constant wind to the right (tune as needed)
+          this.x += (this.vxBase + wind) * dt + sway * 0.02;
+          this.y += this.vy * dt;
+          this.theta += this.spin * dt * 0.7;
+          if (this.y - 50 > H) { // respawn above when out of view
+            this.x = rand(0, W);
+            this.y = rand(-H * 0.2, -20);
+            this.reset(Math.random());
+          }
+        }
+        draw(ctx) {
+          ctx.globalAlpha = this.alpha;
+          if (this.blur > 0) {
+            ctx.filter = `blur(${this.blur}px)`;
+          }
+          drawPetal(ctx, this.x, this.y, this.size, this.theta, this.tint);
+          ctx.filter = 'none';
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // Density controls
+      const densityInput = document.getElementById('density');
+      let PETAL_COUNT = parseInt(new URLSearchParams(location.search).get('count') || densityInput?.value || 140, 10);
+
+      let petals = [];
+      function makePetals(n) {
+        petals = new Array(n).fill(0).map(() => new Petal(Math.random()));
+      }
+      makePetals(PETAL_COUNT);
+
+      densityInput?.addEventListener('input', (e) => {
+        PETAL_COUNT = parseInt(e.target.value, 10);
+        makePetals(PETAL_COUNT);
+      });
+
+      // Animation loop
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - last) / 1000); // clamp delta for stability
+        last = now;
+        ctx.clearRect(0, 0, W, H);
+        // Optional: subtle vignette to add depth on black background
+        const vignette = ctx.createRadialGradient(W*0.5, H*0.35, 0, W*0.5, H*0.5, Math.max(W, H)*0.6);
+        vignette.addColorStop(0, 'rgba(0,0,0,0)');
+        vignette.addColorStop(1, 'rgba(0,0,0,0.35)');
+        ctx.fillStyle = vignette;
+        ctx.fillRect(0, 0, W, H);
+
+        // Sort by depth so far petals draw on top
+        petals.sort((a, b) => a.z - b.z);
+        for (let i = 0; i < petals.length; i++) {
+          petals[i].step(dt);
+          petals[i].draw(ctx);
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      // Optional: pause/resume API on window
+      let paused = false;
+      function setPaused(p) {
+        if (p && !paused) { paused = true; cancelAnimationFrame(loop); }
+        if (!p && paused) { paused = false; last = performance.now(); requestAnimationFrame(loop); }
+      }
+      window.Sakura = { setPaused, setCount: (n) => { PETAL_COUNT = Math.max(0, n|0); makePetals(PETAL_COUNT); } };
+    })();
+  </script></body>
+</html>
